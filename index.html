@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>toimoi design | 制作実績 & 費用シミュレーター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Cormorant+Garamond:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --w:#fff;--bg:#f5f5f5;--ink:#222;--muted:#666;--faint:#bbb;
+  --line:#e2e2e2;--acc:#2a9d8f;--acc-bg:#eaf6f4;--acc-dk:#1d7a6f;
+}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.65;min-height:100vh;}
+
+/* ===== LOCK ===== */
+#lock{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;}
+.lock-box{background:var(--w);border:1px solid var(--line);padding:44px 36px;max-width:340px;width:90%;text-align:center;}
+.lock-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;letter-spacing:.14em;margin-bottom:4px;}
+.lock-logo em{color:var(--acc);font-style:normal;}
+.lock-sub{font-size:10px;color:var(--faint);letter-spacing:.2em;margin-bottom:28px;}
+.lock-title{font-size:13px;font-weight:700;margin-bottom:18px;}
+.lock-input{width:100%;border:1px solid var(--line);padding:11px 14px;font-family:'Noto Sans JP',sans-serif;font-size:15px;color:var(--ink);outline:none;text-align:center;letter-spacing:.25em;margin-bottom:10px;}
+.lock-input:focus{border-color:var(--acc);}
+.lock-btn{width:100%;background:var(--acc);color:#fff;border:none;padding:11px;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;margin-bottom:8px;}
+.lock-btn:hover{background:var(--acc-dk);}
+.lock-err{font-size:11px;color:#e55;display:none;}
+.lock-note{font-size:11px;color:var(--faint);margin-top:16px;line-height:1.8;}
+
+/* ===== SITE ===== */
+#site{display:none;}
+
+/* ===== HEADER ===== */
+.hd{background:var(--w);border-bottom:1px solid var(--line);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:46px;position:sticky;top:0;z-index:100;}
+.logo{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;letter-spacing:.12em;color:var(--ink);text-decoration:none;}
+.logo em{color:var(--acc);font-style:normal;}
+.hd-right{display:flex;align-items:center;gap:10px;}
+.hd-lock{font-size:11px;color:var(--muted);cursor:pointer;border:1px solid var(--line);padding:4px 10px;transition:all .14s;}
+.hd-lock:hover{border-color:var(--acc);color:var(--acc);}
+
+/* ===== TABS ===== */
+.tabs{background:var(--w);border-bottom:2px solid var(--line);display:flex;padding:0 24px;gap:0;}
+.tab{padding:13px 22px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;letter-spacing:.02em;}
+.tab:hover{color:var(--ink);}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:700;}
+
+/* ===== PANEL ===== */
+.panel{display:none;}
+.panel.on{display:block;}
+
+/* ===================================
+   WORKS PANEL
+=================================== */
+.works-hero{background:var(--w);border-bottom:1px solid var(--line);padding:28px 24px 22px;text-align:center;}
+.works-hero .en{font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:.35em;color:var(--faint);margin-bottom:8px;display:block;}
+.works-hero h2{font-size:18px;font-weight:700;letter-spacing:.05em;margin-bottom:8px;}
+.hero-rule{width:28px;height:1px;background:var(--acc);margin:0 auto 8px;}
+.works-hero p{font-size:11px;color:var(--muted);}
+
+.filter-wrap{max-width:1100px;margin:0 auto;padding:14px 20px 0;}
+.filter-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.fc{border:1px solid var(--line);background:var(--w);padding:4px 12px;cursor:pointer;font-size:11px;color:var(--ink);border-radius:2px;transition:all .14s;}
+.fc:hover{border-color:var(--acc);color:var(--acc);}
+.fc.on{border-color:var(--acc);background:var(--acc-bg);color:var(--acc);font-weight:700;}
+
+.grid-wrap{max-width:1100px;margin:0 auto;padding:14px 20px 50px;}
+.count{font-size:11px;color:var(--muted);margin-bottom:10px;}
+.count strong{color:var(--acc);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+
+.work-card{background:var(--w);border:1px solid var(--line);overflow:hidden;transition:box-shadow .2s,transform .2s;display:flex;flex-direction:column;}
+.work-card:hover{box-shadow:0 6px 24px rgba(0,0,0,.08);transform:translateY(-2px);}
+.thumb-wrap{position:relative;width:100%;padding-top:56.25%;overflow:hidden;background:#eee;}
+.thumb-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.work-card:hover .thumb-wrap img{transform:scale(1.03);}
+.thumb-tag{position:absolute;top:8px;left:8px;background:var(--acc);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;}
+.card-body{padding:13px 15px;flex:1;display:flex;flex-direction:column;gap:5px;}
+.card-name{font-size:13px;font-weight:700;}
+.card-url{font-size:10px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.card-desc{font-size:11px;color:var(--muted);line-height:1.6;flex:1;}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.tag{font-size:10px;padding:2px 7px;border:1px solid var(--line);color:var(--muted);}
+.card-link{font-size:11px;color:var(--acc);font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0;}
+.card-link:hover{color:var(--acc-dk);}
+.card-link::after{content:' →';}
+
+/* ===================================
+   SIMULATOR PANEL
+=================================== */
+.sim-hero{background:var(--w);border-bottom:1px solid var(--line);padding:16px 20px;text-align:center;}
+.sim-hero h2{font-size:15px;font-weight:700;margin-bottom:3px;}
+.sim-hero p{font-size:11px;color:var(--muted);}
+
+.wrap{max-width:980px;margin:0 auto;padding:14px 12px 60px;display:grid;grid-template-columns:1fr 255px;gap:14px;align-items:start;}
+@media(max-width:700px){.wrap{grid-template-columns:1fr;}.sticky{position:static!important;}}
+
+.card{background:var(--w);border:1px solid var(--line);margin-bottom:10px;}
+.card-hd{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;background:#fafafa;}
+.cnum{width:20px;height:20px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.ctitle{font-size:13px;font-weight:700;}
+.card-bd{padding:12px 14px;}
+
+table{width:100%;border-collapse:collapse;}
+th{font-size:10px;color:var(--muted);font-weight:500;padding:6px 7px;border-bottom:1px solid var(--line);background:#fafafa;text-align:left;white-space:nowrap;}
+td{padding:7px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.pn{font-weight:500;font-size:12px;margin-bottom:1px;}
+.pm{font-size:10px;color:var(--muted);line-height:1.4;}
+.pc{font-size:12px;white-space:nowrap;}
+.sc{text-align:right;font-size:12px;font-weight:700;color:var(--acc);white-space:nowrap;}
+.sc.e{color:var(--faint);font-weight:400;}
+
+.qty{display:flex;align-items:center;gap:5px;}
+.qb{width:22px;height:22px;border:1px solid var(--line);background:var(--w);cursor:pointer;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:2px;font-family:monospace;transition:all .12s;}
+.qb:hover:not([disabled]){border-color:var(--acc);color:var(--acc);}
+.qb[disabled]{opacity:.3;cursor:default;}
+.qn{min-width:16px;text-align:center;font-size:13px;font-weight:700;}
+
+.chks{display:flex;flex-direction:column;gap:5px;}
+.chk{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);background:var(--w);cursor:pointer;transition:border-color .15s,background .15s;}
+.chk:hover{border-color:var(--acc);}
+.chk.on{border-color:var(--acc);background:var(--acc-bg);}
+.cb{width:15px;height:15px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:9px;border-radius:2px;transition:all .12s;}
+.chk.on .cb{background:var(--acc);border-color:var(--acc);color:#fff;}
+.ci{flex:1;}
+.ck{font-weight:700;font-size:12px;margin-bottom:1px;}
+.cd{font-size:10px;color:var(--muted);line-height:1.5;}
+.cptag{font-size:11px;color:var(--acc);font-weight:700;flex-shrink:0;white-space:nowrap;margin-top:1px;}
+
+.si{display:none;margin-top:5px;padding:8px 10px;background:#f0faf9;border:1px solid #b8deda;}
+.si.show{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.si label{font-size:11px;color:var(--muted);}
+.si input[type=number]{width:65px;border:1px solid var(--line);padding:4px 7px;font-size:13px;font-family:'Noto Sans JP',sans-serif;outline:none;}
+.si input[type=number]:focus{border-color:var(--acc);}
+.se{font-size:11px;}.se strong{color:var(--acc);}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{border:1px solid var(--line);background:var(--w);padding:5px 12px;cursor:pointer;font-size:12px;color:var(--ink);border-radius:2px;transition:all .14s;}
+.chip:hover{border-color:var(--acc);color:var(--acc);}
+.chip.on{border-color:var(--acc);background:var(--acc-bg);color:var(--acc);font-weight:700;}
+
+textarea,input[type=text],input[type=email]{width:100%;border:1px solid var(--line);padding:7px 10px;font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink);outline:none;border-radius:0;}
+textarea{resize:vertical;min-height:68px;line-height:1.6;}
+textarea:focus,input[type=text]:focus,input[type=email]:focus{border-color:var(--acc);}
+textarea::placeholder,input::placeholder{color:var(--faint);}
+
+.note{background:#f0faf9;border-left:3px solid var(--acc);padding:8px 12px;font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px;}
+.note strong{color:var(--ink);}
+
+.lp-row{background:#f8fffd;}
+.lp-row .pn{color:var(--acc);}
+.lp-row .pc{color:var(--acc);font-weight:700;}
+
+.sticky{position:sticky;top:60px;}
+.res{background:var(--w);border:1px solid var(--line);}
+.rh{background:var(--ink);color:#fff;padding:12px 14px;}
+.rh-sub{font-size:10px;color:rgba(255,255,255,.38);letter-spacing:.15em;margin-bottom:2px;}
+.rh-ttl{font-size:13px;font-weight:700;}
+.rb{padding:13px 14px;}
+.rrows{margin-bottom:10px;}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);font-size:11px;}
+.rrow:last-child{border-bottom:none;}
+.rl{color:var(--muted);}
+.rv{font-weight:700;font-size:12px;}
+.rv.e{color:var(--faint);font-weight:400;}
+.rdiv{border:none;border-top:1px solid var(--line);margin:10px 0;}
+.tlbl{font-size:10px;color:var(--muted);letter-spacing:.12em;margin-bottom:4px;}
+.tnum{font-size:26px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:2px;}
+.tnum sup{font-size:12px;font-weight:400;vertical-align:super;}
+.tnum .thi{font-size:14px;font-weight:400;color:var(--muted);}
+.tnote{font-size:10px;color:var(--faint);margin-bottom:12px;}
+.mbox{border:1px solid var(--line);padding:8px 10px;background:var(--bg);margin-bottom:12px;}
+.mlbl{font-size:10px;color:var(--muted);letter-spacing:.1em;margin-bottom:2px;}
+.mval{font-size:13px;font-weight:700;color:var(--acc);}
+.mval.e{font-size:12px;font-weight:400;color:var(--faint);}
+.cta-send{width:100%;background:var(--acc);color:#fff;border:none;padding:12px;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.05em;transition:background .15s;margin-bottom:5px;}
+.cta-send:hover{background:var(--acc-dk);}
+.cta-print{width:100%;background:transparent;color:var(--muted);border:1px solid var(--line);padding:8px;font-family:'Noto Sans JP',sans-serif;font-size:11px;cursor:pointer;transition:all .12s;}
+.cta-print:hover{border-color:var(--ink);color:var(--ink);}
+.rfoot{margin-top:10px;font-size:10px;color:var(--faint);line-height:1.8;}
+
+/* overlay */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center;}
+.overlay.show{display:flex;}
+.success-box{background:var(--w);padding:36px 28px;max-width:340px;width:92%;text-align:center;border-top:4px solid var(--acc);}
+.s-icon{font-size:36px;margin-bottom:10px;}
+.s-title{font-size:14px;font-weight:700;margin-bottom:8px;}
+.s-msg{font-size:12px;color:var(--muted);line-height:1.75;margin-bottom:18px;}
+.s-btn{background:var(--acc);color:#fff;border:none;padding:9px 26px;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.s-btn:hover{background:var(--acc-dk);}
+
+footer{border-top:1px solid var(--line);padding:12px 24px;text-align:center;background:var(--w);font-size:11px;color:var(--faint);}
+</style>
+</head>
+<body>
+
+<!-- LOCK -->
+<div id="lock">
+  <div class="lock-box">
+    <div class="lock-logo">toimoi <em>design</em></div>
+    <div class="lock-sub">CLIENT PORTAL</div>
+    <div class="lock-title">閲覧にはパスワードが必要です</div>
+    <input class="lock-input" type="password" id="pw-input" placeholder="••••••" onkeydown="if(event.key==='Enter')checkPw()">
+    <button class="lock-btn" onclick="checkPw()">確認する</button>
+    <div class="lock-err" id="pw-err">パスワードが違います</div>
+    <div class="lock-note">お客様専用ページです。<br>パスワードはご案内メールをご確認ください。</div>
+  </div>
+</div>
+
+<!-- MAIL MODAL -->
+<div class="overlay" id="overlay">
+  <div class="success-box">
+    <div class="s-icon">✅</div>
+    <div class="s-title">メールアプリが開きました</div>
+    <div class="s-msg">シミュレーター結果が本文に自動入力されています。<br>内容をご確認の上、そのまま送信してください。</div>
+    <button class="s-btn" onclick="document.getElementById('overlay').classList.remove('show')">閉じる</button>
+  </div>
+</div>
+
+<!-- SITE -->
+<div id="site">
+
+<div class="hd">
+  <a href="https://toimoi-design.com" class="logo">toimoi <em>design</em></a>
+  <div class="hd-right">
+    <span class="hd-lock" onclick="lockSite()">🔒 ロック</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="switchTab('works',this)">🗂 制作実績</div>
+  <div class="tab" onclick="switchTab('sim',this)">💰 費用シミュレーター</div>
+</div>
+
+<!-- ===== WORKS PANEL ===== -->
+<div class="panel on" id="panel-works">
+  <div class="works-hero">
+    <span class="en">WORKS PORTFOLIO</span>
+    <h2>制作実績</h2>
+    <div class="hero-rule"></div>
+    <p>歯科医院を中心とした医療機関のホームページ・LP制作実績です</p>
+  </div>
+  <div class="filter-wrap">
+    <div class="filter-chips">
+      <div class="fc on" onclick="filter(this,'all')">すべて</div>
+      <div class="fc" onclick="filter(this,'HP')">コーポレートHP</div>
+      <div class="fc" onclick="filter(this,'LP')">LP</div>
+      <div class="fc" onclick="filter(this,'採用')">採用サイト</div>
+    </div>
+  </div>
+  <div class="grid-wrap">
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid">
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://hiroo-azabu-dc.com/" alt="広尾麻布歯科" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=hiroo-azabu-dc.com'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">広尾麻布歯科</div>
+          <div class="card-url">hiroo-azabu-dc.com</div>
+          <div class="card-desc">東京・広尾エリアの歯科医院。上質なデザインで高級感のある医院イメージを表現。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">スマホ対応</span></div>
+            <a class="card-link" href="https://hiroo-azabu-dc.com/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://www.aiiku-dental.jp/" alt="愛育クリニック麻布歯科ユニット" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=aiiku-dental.jp'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">愛育クリニック麻布歯科ユニット</div>
+          <div class="card-url">aiiku-dental.jp</div>
+          <div class="card-desc">愛育クリニック内の歯科ユニット。医療法人グループとしての安心感を伝えるデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">スマホ対応</span></div>
+            <a class="card-link" href="https://www.aiiku-dental.jp/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="LP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://azabudc-group-lp.com/" alt="広尾インプラントLP" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=azabudc-group-lp.com'">
+          <span class="thumb-tag">LP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">広尾インプラントLP</div>
+          <div class="card-url">azabudc-group-lp.com</div>
+          <div class="card-desc">インプラント治療に特化したランディングページ。訴求力の高いデザインで問い合わせ獲得を目指す。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">LP</span><span class="tag">集患特化</span></div>
+            <a class="card-link" href="https://azabudc-group-lp.com/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://m-dental-kids.com/" alt="松本デンタルオフィスforキッズ" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=m-dental-kids.com'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">松本デンタルオフィス for キッズ</div>
+          <div class="card-url">m-dental-kids.com</div>
+          <div class="card-desc">小児歯科専門サイト。お子様と保護者に安心感を届ける、やさしく明るいデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">小児歯科</span></div>
+            <a class="card-link" href="https://m-dental-kids.com/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="採用">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://life-medical-group.jp/" alt="今井歯科採用LP" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=life-medical-group.jp'">
+          <span class="thumb-tag">採用LP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">今井歯科 採用LP</div>
+          <div class="card-url">life-medical-group.jp</div>
+          <div class="card-desc">医療グループの採用専用LP。スタッフの魅力・職場環境を訴求するデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">採用</span><span class="tag">LP</span></div>
+            <a class="card-link" href="https://life-medical-group.jp/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://www.ydc-imp.jp/" alt="スマイルパートナーズ" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=ydc-imp.jp'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">スマイルパートナーズ</div>
+          <div class="card-url">ydc-imp.jp</div>
+          <div class="card-desc">インプラント・審美歯科を専門とする歯科医院。専門性と信頼感を両立したデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">インプラント</span></div>
+            <a class="card-link" href="https://www.ydc-imp.jp/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://www.miracleshika.com/" alt="みらくる歯科" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=miracleshika.com'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">みらくる歯科</div>
+          <div class="card-url">miracleshika.com</div>
+          <div class="card-desc">地域密着型の歯科医院。親しみやすさと清潔感を大切にした、通いたくなるデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">スマホ対応</span></div>
+            <a class="card-link" href="https://www.miracleshika.com/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://tokyo-shinbishika.com/" alt="東京審美歯科" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=tokyo-shinbishika.com'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">東京審美歯科</div>
+          <div class="card-url">tokyo-shinbishika.com</div>
+          <div class="card-desc">審美歯科・ホワイトニング専門。高級感と洗練されたデザインで都内ハイエンド層に訴求。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">審美歯科</span></div>
+            <a class="card-link" href="https://tokyo-shinbishika.com/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="採用">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://saitama-dental-lp.com/" alt="おおいし歯科医院採用サイト" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=saitama-dental-lp.com'">
+          <span class="thumb-tag">採用LP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">おおいし歯科医院 採用サイト</div>
+          <div class="card-url">saitama-dental-lp.com</div>
+          <div class="card-desc">埼玉の歯科医院の採用専用サイト。スタッフの声・職場の雰囲気をわかりやすく伝えるデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">採用</span><span class="tag">LP</span></div>
+            <a class="card-link" href="https://saitama-dental-lp.com/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://www.tanaka-dental.or.jp/" alt="田中歯科医院" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=tanaka-dental.or.jp'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">田中歯科医院</div>
+          <div class="card-url">tanaka-dental.or.jp</div>
+          <div class="card-desc">長年地域に根ざした歯科医院。信頼感と温かみを大切にした、患者様に寄り添うデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">スマホ対応</span></div>
+            <a class="card-link" href="https://www.tanaka-dental.or.jp/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://shounanfujisawashika.com/" alt="湘南藤沢歯科" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=shounanfujisawashika.com'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">湘南藤沢歯科</div>
+          <div class="card-url">shounanfujisawashika.com</div>
+          <div class="card-desc">湘南エリアの歯科医院。開放感ある海のイメージと清潔感を組み合わせた爽やかなデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">スマホ対応</span></div>
+            <a class="card-link" href="https://shounanfujisawashika.com/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card" data-type="HP">
+        <div class="thumb-wrap">
+          <img src="https://image.thum.io/get/width/600/crop/400/https://lotusdc-tokyo.com/" alt="ロータスクリニック" loading="lazy" onerror="this.src='https://placehold.co/600x400/eaf6f4/2a9d8f?text=lotusdc-tokyo.com'">
+          <span class="thumb-tag">HP</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">ロータスクリニック</div>
+          <div class="card-url">lotusdc-tokyo.com</div>
+          <div class="card-desc">東京都内の歯科クリニック。ブランド名のイメージを活かした、上品で洗練されたデザイン。</div>
+          <div class="card-foot">
+            <div class="card-tags"><span class="tag">WordPress</span><span class="tag">スマホ対応</span></div>
+            <a class="card-link" href="https://lotusdc-tokyo.com/" target="_blank" rel="noopener">サイトを見る</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== SIMULATOR PANEL ===== -->
+<div class="panel" id="panel-sim">
+  <div class="sim-hero">
+    <h2>歯科医院 ホームページ 費用シミュレーター</h2>
+    <p>ページ構成を選ぶだけで概算費用がリアルタイムに算出されます（すべて税抜き）</p>
+  </div>
+  <div class="wrap">
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="cnum">1</div><div class="ctitle">ページ構成を設定してください</div></div>
+        <div class="card-bd">
+          <table>
+            <thead><tr><th style="width:40%">ページ種別</th><th>単価（税抜）</th><th>枚数</th><th style="text-align:right;">小計</th></tr></thead>
+            <tbody>
+              <tr><td><div class="pn">TOPページ</div><div class="pm">ファーストビュー・全体デザインの基盤</div></td><td class="pc">50,000円</td><td><div class="qty"><button class="qb" disabled>−</button><span class="qn">1</span><button class="qb" disabled>+</button></div></td><td class="sc" id="s-top">50,000円</td></tr>
+              <tr><td><div class="pn">診療ページ</div><div class="pm">テキスト中心（虫歯・歯周病・矯正等）</div></td><td class="pc">25,000円</td><td><div class="qty"><button class="qb" onclick="q('shinryo',-1)">−</button><span class="qn" id="q-shinryo">0</span><button class="qb" onclick="q('shinryo',1)">+</button></div></td><td class="sc e" id="s-shinryo">—</td></tr>
+              <tr><td><div class="pn">医院の思い・コンセプト</div><div class="pm">デザイン性高め</div></td><td class="pc">35,000円</td><td><div class="qty"><button class="qb" onclick="q('concept',-1)">−</button><span class="qn" id="q-concept">0</span><button class="qb" onclick="q('concept',1)">+</button></div></td><td class="sc e" id="s-concept">—</td></tr>
+              <tr><td><div class="pn">院長紹介</div><div class="pm">デザイン性高め</div></td><td class="pc">35,000円</td><td><div class="qty"><button class="qb" onclick="q('director',-1)">−</button><span class="qn" id="q-director">0</span><button class="qb" onclick="q('director',1)">+</button></div></td><td class="sc e" id="s-director">—</td></tr>
+              <tr><td><div class="pn">スタッフ紹介</div><div class="pm">デザイン性高め</div></td><td class="pc">35,000円</td><td><div class="qty"><button class="qb" onclick="q('staff',-1)">−</button><span class="qn" id="q-staff">0</span><button class="qb" onclick="q('staff',1)">+</button></div></td><td class="sc e" id="s-staff">—</td></tr>
+              <tr><td><div class="pn">初診の方へ</div><div class="pm">デザイン性高め（来院の流れ・持ち物等）</div></td><td class="pc">35,000円</td><td><div class="qty"><button class="qb" onclick="q('first',-1)">−</button><span class="qn" id="q-first">0</span><button class="qb" onclick="q('first',1)">+</button></div></td><td class="sc e" id="s-first">—</td></tr>
+              <tr><td><div class="pn">よくある質問（FAQ）</div><div class="pm">テキスト中心</div></td><td class="pc">25,000円</td><td><div class="qty"><button class="qb" onclick="q('faq',-1)">−</button><span class="qn" id="q-faq">0</span><button class="qb" onclick="q('faq',1)">+</button></div></td><td class="sc e" id="s-faq">—</td></tr>
+              <tr><td><div class="pn">治療の流れ</div><div class="pm">テキスト中心</div></td><td class="pc">25,000円</td><td><div class="qty"><button class="qb" onclick="q('flow',-1)">−</button><span class="qn" id="q-flow">0</span><button class="qb" onclick="q('flow',1)">+</button></div></td><td class="sc e" id="s-flow">—</td></tr>
+              <tr><td><div class="pn">医院案内・アクセス</div><div class="pm">デザイン性高め（地図・駐車場情報等）</div></td><td class="pc">35,000円</td><td><div class="qty"><button class="qb" onclick="q('access',-1)">−</button><span class="qn" id="q-access">0</span><button class="qb" onclick="q('access',1)">+</button></div></td><td class="sc e" id="s-access">—</td></tr>
+              <tr><td><div class="pn">料金表・費用ページ</div><div class="pm">デザイン性高め</div></td><td class="pc">35,000円</td><td><div class="qty"><button class="qb" onclick="q('price',-1)">−</button><span class="qn" id="q-price">0</span><button class="qb" onclick="q('price',1)">+</button></div></td><td class="sc e" id="s-price">—</td></tr>
+              <tr><td><div class="pn">感染対策・院内設備</div><div class="pm">デザイン性高め</div></td><td class="pc">35,000円</td><td><div class="qty"><button class="qb" onclick="q('safety',-1)">−</button><span class="qn" id="q-safety">0</span><button class="qb" onclick="q('safety',1)">+</button></div></td><td class="sc e" id="s-safety">—</td></tr>
+              <tr><td><div class="pn">お知らせ・ブログ 一覧</div><div class="pm">投稿機能（一覧ページ）</div></td><td class="pc">25,000円</td><td><div class="qty"><button class="qb" onclick="q('nlist',-1)">−</button><span class="qn" id="q-nlist">0</span><button class="qb" onclick="q('nlist',1)">+</button></div></td><td class="sc e" id="s-nlist">—</td></tr>
+              <tr><td><div class="pn">お知らせ・ブログ 記事</div><div class="pm">投稿機能（記事テンプレート）</div></td><td class="pc">20,000円</td><td><div class="qty"><button class="qb" onclick="q('npost',-1)">−</button><span class="qn" id="q-npost">0</span><button class="qb" onclick="q('npost',1)">+</button></div></td><td class="sc e" id="s-npost">—</td></tr>
+              <tr><td><div class="pn">症例紹介 一覧</div><div class="pm">投稿機能（一覧ページ）</div></td><td class="pc">25,000円</td><td><div class="qty"><button class="qb" onclick="q('clist',-1)">−</button><span class="qn" id="q-clist">0</span><button class="qb" onclick="q('clist',1)">+</button></div></td><td class="sc e" id="s-clist">—</td></tr>
+              <tr><td><div class="pn">症例紹介 記事</div><div class="pm">投稿機能（記事テンプレート）</div></td><td class="pc">20,000円</td><td><div class="qty"><button class="qb" onclick="q('cpost',-1)">−</button><span class="qn" id="q-cpost">0</span><button class="qb" onclick="q('cpost',1)">+</button></div></td><td class="sc e" id="s-cpost">—</td></tr>
+              <tr><td><div class="pn">プライバシーポリシー</div><div class="pm">テキスト中心</div></td><td class="pc">15,000円</td><td><div class="qty"><button class="qb" onclick="q('privacy',-1)">−</button><span class="qn" id="q-privacy">0</span><button class="qb" onclick="q('privacy',1)">+</button></div></td><td class="sc e" id="s-privacy">—</td></tr>
+              <tr><td><div class="pn">採用・求人ページ</div><div class="pm">デザイン性高め</div></td><td class="pc">40,000円</td><td><div class="qty"><button class="qb" onclick="q('recruit',-1)">−</button><span class="qn" id="q-recruit">0</span><button class="qb" onclick="q('recruit',1)">+</button></div></td><td class="sc e" id="s-recruit">—</td></tr>
+              <tr class="lp-row"><td><div class="pn">LP（1ページ完結型）</div><div class="pm">集患・予約促進に特化したLP<br>インプラント・ホワイトニング・小児歯科等の専用LPに</div></td><td class="pc">250,000円</td><td><div class="qty"><button class="qb" onclick="q('lp',-1)">−</button><span class="qn" id="q-lp">0</span><button class="qb" onclick="q('lp',1)">+</button></div></td><td class="sc e" id="s-lp">—</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><strong>全プランに含まれるもの：</strong>WordPress + オリジナルデザイン + スマートフォン対応 + 簡易アニメーション + All in One SEO 導入</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="cnum">2</div><div class="ctitle">オプション</div></div>
+        <div class="card-bd">
+          <div class="chks">
+            <label class="chk" onclick="tog(this,'writing')"><div class="cb">✓</div><div class="ci"><div class="ck">診療ページ ライティング</div><div class="cd">AIを活用しながらライティング。専門的な内容もわかりやすく。</div></div><div class="cptag">15,000〜25,000円/P</div></label>
+            <div class="si" id="si-writing"><label>ページ数</label><div class="qty"><button class="qb" onclick="event.stopPropagation();wq(-1)">−</button><span class="qn" id="q-writing">1</span><button class="qb" onclick="event.stopPropagation();wq(1)">+</button></div><span class="se">→ 概算 <strong id="we">15,000〜25,000円</strong></span></div>
+            <label class="chk" onclick="tog(this,'mig_wp')"><div class="cb">✓</div><div class="ci"><div class="ck">既存記事の移管（WordPress）</div><div class="cd">1記事 500円。記事数を入力してください。</div></div><div class="cptag">500円/記事</div></label>
+            <div class="si" id="si-mig_wp"><label>記事数</label><input type="number" id="mig-count" min="0" value="10" oninput="calc()"><span class="se">→ <strong id="me">5,000円</strong></span></div>
+            <label class="chk" onclick="tog(this,'mig_other')"><div class="cb">✓</div><div class="ci"><div class="ck">既存記事の移管（Wix・その他）</div><div class="cd">内容により費用が異なるため要相談。</div></div><div class="cptag">要相談</div></label>
+            <label class="chk" onclick="tog(this,'form')"><div class="cb">✓</div><div class="ci"><div class="ck">お問い合わせフォーム</div><div class="cd">お問い合わせフォームの制作・設置。</div></div><div class="cptag">30,000円</div></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="cnum">3</div><div class="ctitle">月額サポート</div></div>
+        <div class="card-bd"><div class="chips"><div class="chip" onclick="mth(this,0)">不要（自社運用）</div><div class="chip" onclick="mth(this,5000)">ライト / 月額 5,000円</div><div class="chip" onclick="mth(this,15000)">フルサポート / 月額 15,000円</div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="cnum">4</div><div class="ctitle">デザインのご希望（任意）</div></div>
+        <div class="card-bd"><textarea id="design-note" placeholder="例：温かみのある雰囲気にしたい / 白を基調にシンプルに / 参考にしたいサイトがある など"></textarea></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="cnum">5</div><div class="ctitle">お客様情報</div></div>
+        <div class="card-bd" style="display:flex;flex-direction:column;gap:9px;">
+          <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">医院名 <span style="color:#e55;">*</span></div><input type="text" id="clinic-name" placeholder="例：さくら歯科クリニック"></div>
+          <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">担当者様のお名前 <span style="color:#e55;">*</span></div><input type="text" id="sender-name" placeholder="例：山田 太郎"></div>
+          <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">メールアドレス <span style="color:#e55;">*</span></div><input type="email" id="sender-email" placeholder="例：info@example.com"></div>
+          <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">その他ご質問・ご要望（任意）</div><textarea id="message" placeholder="ご不明な点やご要望などがあればお気軽にどうぞ" style="min-height:56px;"></textarea></div>
+          <div class="note"><strong>ご準備いただくもの：</strong>サーバーのログイン情報 / WordPress管理画面のログイン情報（WPをお使いの場合）/ 診療内容の素材 / 医院の写真・ロゴデータ<br>ご契約後にヒアリングシートをお送りします。<strong>制作期間の目安：約2ヶ月</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sticky">
+        <div class="res">
+          <div class="rh"><div class="rh-sub">ESTIMATE SUMMARY</div><div class="rh-ttl">お見積もりサマリー</div></div>
+          <div class="rb">
+            <div class="rrows">
+              <div class="rrow"><span class="rl">合計ページ数</span><span class="rv e" id="r-pages">—</span></div>
+              <div class="rrow" id="r-opt-row" style="display:none"><span class="rl">オプション計</span><span class="rv" id="r-opt">—</span></div>
+            </div>
+            <hr class="rdiv">
+            <div class="tlbl">TOTAL（税抜）</div>
+            <div class="tnum" id="r-total">—</div>
+            <div class="tnote" id="r-note">ページを選択してください</div>
+            <div class="mbox"><div class="mlbl">MONTHLY SUPPORT</div><div class="mval e" id="r-monthly">未選択</div></div>
+            <button class="cta-send" onclick="sendMail()">この内容でご相談する →</button>
+            <button class="cta-print" onclick="window.print()">印刷 / PDF保存</button>
+            <div class="rfoot">※ すべて税抜きです<br>※ 写真撮影・ドメイン取得は別途<br>※ 詳細はお打ち合わせにてご確認ください</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>toimoi design　|　このページは非公開です。URLの転送はご遠慮ください。</footer>
+</div><!-- /site -->
+
+<script>
+const PASSWORD = 'toim0i2024';
+
+function checkPw(){
+  if(document.getElementById('pw-input').value === PASSWORD){
+    document.getElementById('lock').style.display='none';
+    document.getElementById('site').style.display='block';
+    updateCount();calc();
+  } else {
+    document.getElementById('pw-err').style.display='block';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-input').focus();
+    setTimeout(()=>{document.getElementById('pw-err').style.display='none';},2000);
+  }
+}
+document.getElementById('pw-input').addEventListener('keydown',e=>{if(e.key==='Enter')checkPw();});
+
+function lockSite(){
+  document.getElementById('lock').style.display='flex';
+  document.getElementById('site').style.display='none';
+  document.getElementById('pw-input').value='';
+}
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('panel-'+name).classList.add('on');
+  window.scrollTo(0,0);
+}
+
+// --- WORKS ---
+function filter(el,type){
+  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.work-card').forEach(c=>{
+    c.style.display=(type==='all'||c.dataset.type===type)?'':'none';
+  });
+  updateCount();
+}
+function updateCount(){
+  const n=[...document.querySelectorAll('.work-card')].filter(c=>c.style.display!=='none').length;
+  document.getElementById('count').innerHTML='<strong>'+n+'件</strong>の実績を表示しています';
+}
+
+// --- SIMULATOR ---
+const P={top:{p:50000},shinryo:{p:25000},concept:{p:35000},director:{p:35000},staff:{p:35000},first:{p:35000},faq:{p:25000},flow:{p:25000},access:{p:35000},price:{p:35000},safety:{p:35000},nlist:{p:25000},npost:{p:20000},clist:{p:25000},cpost:{p:20000},privacy:{p:15000},recruit:{p:40000},lp:{p:250000}};
+const LABELS={top:'TOPページ',shinryo:'診療ページ',concept:'医院の思い・コンセプト',director:'院長紹介',staff:'スタッフ紹介',first:'初診の方へ',faq:'よくある質問',flow:'治療の流れ',access:'医院案内・アクセス',price:'料金表・費用ページ',safety:'感染対策・院内設備',nlist:'お知らせ一覧',npost:'お知らせ記事',clist:'症例紹介一覧',cpost:'症例紹介記事',privacy:'プライバシーポリシー',recruit:'採用・求人ページ',lp:'LP'};
+const qtys={};let opts={};let monthly=null;let wQty=1;
+const fmt=n=>'¥'+n.toLocaleString('ja-JP');
+
+function q(k,d){
+  qtys[k]=Math.max(0,(qtys[k]||0)+d);
+  document.getElementById('q-'+k).textContent=qtys[k];
+  const s=document.getElementById('s-'+k);
+  if(!qtys[k]){s.textContent='—';s.className='sc e';}else{s.textContent=fmt(P[k].p*qtys[k]);s.className='sc';}
+  calc();
+}
+function tog(el,key){
+  el.classList.toggle('on');opts[key]=el.classList.contains('on');
+  const si=document.getElementById('si-'+key);
+  if(si)si.classList.toggle('show',opts[key]);
+  calc();
+}
+function mth(el,val){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');monthly=val;
+  const m=document.getElementById('r-monthly');
+  m.className='mval';
+  m.textContent=val===0?'なし':'月額 '+fmt(val)+'（税抜）';
+}
+function wq(d){
+  wQty=Math.max(1,wQty+d);
+  document.getElementById('q-writing').textContent=wQty;
+  document.getElementById('we').textContent=fmt(15000*wQty)+'〜'+fmt(25000*wQty);
+  calc();
+}
+function calc(){
+  let total=50000,pages=1;
+  for(const[k,qty]of Object.entries(qtys)){if(!qty)continue;total+=P[k].p*qty;pages+=qty;}
+  let lo=0,hi=0;
+  if(opts['writing']){lo+=15000*wQty;hi+=25000*wQty;}
+  if(opts['mig_wp']){const c=parseInt(document.getElementById('mig-count')?.value||0);lo+=c*500;hi+=c*500;document.getElementById('me').textContent=fmt(c*500);}
+  if(opts['form']){lo+=30000;hi+=30000;}
+  const hasOpt=lo>0||opts['mig_other'];
+  document.getElementById('r-opt-row').style.display=hasOpt?'flex':'none';
+  if(hasOpt){const s=lo===hi?fmt(lo):fmt(lo)+'〜'+fmt(hi);document.getElementById('r-opt').textContent=opts['mig_other']&&lo===0?'要相談':opts['mig_other']?s+' ＋要相談':s;}
+  document.getElementById('r-pages').textContent=pages+'ページ';
+  document.getElementById('r-pages').className='rv';
+  const t=document.getElementById('r-total');
+  const tlo=total+lo,thi=total+hi;
+  t.innerHTML=tlo===thi?'<sup>¥</sup>'+tlo.toLocaleString():'<sup>¥</sup>'+tlo.toLocaleString()+'<span class="thi">〜'+thi.toLocaleString()+'</span>';
+  document.getElementById('r-note').textContent='税抜き / 参考概算';
+}
+function buildBody(){
+  const cn=document.getElementById('clinic-name').value.trim();
+  const sn=document.getElementById('sender-name').value.trim();
+  const se=document.getElementById('sender-email').value.trim();
+  const dn=document.getElementById('design-note').value.trim();
+  const msg=document.getElementById('message').value.trim();
+  const lines=['■ シミュレーター選択内容','TOPページ × 1　'+fmt(50000)];
+  for(const[k,qty]of Object.entries(qtys)){if(!qty)continue;lines.push(LABELS[k]+' × '+qty+'　'+fmt(P[k].p*qty));}
+  if(opts['writing'])lines.push('ライティング × '+wQty+'P　'+fmt(15000*wQty)+'〜'+fmt(25000*wQty));
+  if(opts['mig_wp']){const c=parseInt(document.getElementById('mig-count')?.value||0);lines.push('記事移管（WP） '+c+'記事　'+fmt(c*500));}
+  if(opts['mig_other'])lines.push('記事移管（Wix・その他）　要相談');
+  if(opts['form'])lines.push('お問い合わせフォーム　¥30,000');
+  if(monthly!==null)lines.push('月額サポート：'+(monthly===0?'なし':'月額'+fmt(monthly)));
+  lines.push('','■ 概算合計（税抜）：'+document.getElementById('r-total').textContent.replace(/<[^>]*>/g,''),'','■ デザインのご希望：'+(dn||'特になし'),'','■ その他ご要望：'+(msg||'特になし'),'','─────────────────','医院名：'+(cn||'未入力'),'担当者：'+(sn||'未入力'),'返信先：'+(se||'未入力'));
+  return lines.join('\n');
+}
+function sendMail(){
+  const cn=document.getElementById('clinic-name').value.trim();
+  const sn=document.getElementById('sender-name').value.trim();
+  const se=document.getElementById('sender-email').value.trim();
+  if(!cn||!sn||!se){alert('医院名・担当者名・メールアドレスは必須です。\nSTEP 5 をご入力ください。');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(se)){alert('正しいメールアドレスを入力してください。');return;}
+  window.location.href='mailto:reiinadesign@gmail.com?subject='+encodeURIComponent('【歯科HP制作のご相談】'+cn+'様')+'&body='+encodeURIComponent(buildBody());
+  setTimeout(()=>{document.getElementById('overlay').classList.add('show');},800);
+}
+</script>
+</body>
+</html>
